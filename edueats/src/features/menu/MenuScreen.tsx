@@ -15,11 +15,12 @@ import { CATEGORIES, type CategoryFilter } from "@/constants/categories";
 import { theme } from "@/constants/theme";
 import { CartBar } from "@/features/cart/components/CartBar";
 import { useCart } from "@/features/cart/CartContext";
-import type { CartItem } from "@/types/cart";
 import type { Dish } from "@/types/menu";
+import type { CartItem } from "@/types/cart";
 import { normalizeText } from "@/utils/normalizeText";
 import { DishCard } from "./components/DishCard";
 import { MenuBanner } from "./components/MenuBanner";
+import { useMenuContext } from "./MenuContext";
 import { useMenu } from "./hooks/useMenu";
 
 export function MenuScreen() {
@@ -28,15 +29,25 @@ export function MenuScreen() {
   const [category, setCategory] = useState<CategoryFilter>("all");
 
   const { add, subtotal, totalQuantity } = useCart();
-  
+  const { selectDish, favoriteIds, toggleFavorite } = useMenuContext();
+ 
+  function handleOpen(dish: Dish) {
+    selectDish(dish);
+    router.push("/dish");
+  }
+
   const visibleDishes = useMemo(() => {
     const key = normalizeText(keyword);
     return dishes.filter((dish) => {
-      const matchCategory = category === "all" || dish.category === category;
+      const matchCategory =
+        category === "all" ||
+        (category === "favorite"
+          ? favoriteIds.includes(dish.id)
+          : dish.category === category);
       const matchKeyword = normalizeText(dish.name).includes(key);
       return matchCategory && matchKeyword;
     });
-  }, [dishes, keyword, category]);
+  }, [dishes, keyword, category, favoriteIds]);
  
   if (isLoading) {
     return (
@@ -61,7 +72,15 @@ export function MenuScreen() {
       <FlatList
         data={visibleDishes}
         keyExtractor={(dish) => dish.id}
-        renderItem={({ item }) => <DishCard dish={item} onAdd={add} />}
+        renderItem={({ item }) => (
+          <DishCard
+            dish={item}
+            isFavorite={favoriteIds.includes(item.id)}
+            onAdd={add}
+            onOpen={handleOpen}
+            onToggleFavorite={toggleFavorite}
+          />
+        )}
         ListHeaderComponent={
           <View style={styles.header}> 
             <MenuBanner

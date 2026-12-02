@@ -5,17 +5,35 @@ import { formatMoney } from "@/utils/formatMoney";
  
 type DishCardProps = {
   dish: Dish;
+  isFavorite: boolean;
   onAdd: (dish: Dish) => void;
+  onOpen: (dish: Dish) => void;
+  onToggleFavorite: (id: string) => void;
 };
  
-export function DishCard({ dish, onAdd }: DishCardProps) {
+export function DishCard({
+  dish,
+  isFavorite,
+  onAdd,
+  onOpen,
+  onToggleFavorite,
+}: DishCardProps) {
   const isSoldOut = !dish.isAvailable;
 
   return (
-    <View style={[styles.card, isSoldOut && styles.soldOut]}>
+      <Pressable
+        onPress={() => onOpen(dish)}
+        style={[styles.card, isSoldOut && styles.soldOut]}
+      >
       <Image source={dish.image} style={styles.image} />
       <View style={styles.body}>
-        <Text style={styles.name}>{dish.name}</Text>
+        <View style={styles.row}>
+          <Text style={styles.name}>{dish.name}</Text>
+          <Pressable onPress={() => onToggleFavorite(dish.id)} hitSlop={10}>
+            <Text style={styles.heart}>{isFavorite ? "♥" : "♡"}</Text>
+          </Pressable>
+        </View>
+        {dish.badge && <Text style={styles.badge}>{dish.badge}</Text>}
         <Text style={styles.desc} numberOfLines={2}>
           {dish.description}
         </Text>
@@ -29,10 +47,10 @@ export function DishCard({ dish, onAdd }: DishCardProps) {
             style={({ pressed }) => [styles.add, pressed && styles.pressed]}
             >
               <Text style={styles.addText}>{isSoldOut ? "Hết" : "+ Thêm"}</Text>
-          </Pressable>
+            </Pressable>
+          </View>
         </View>
-      </View>
-    </View>
+      </Pressable>
   );
 }
  
@@ -73,6 +91,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginTop: "auto",
+  },
+  heart: { fontSize: 20, color: theme.colors.danger },
+  badge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 2,
+    borderRadius: theme.radius.sm,
+    overflow: "hidden",
+    fontSize: 11,
+    fontWeight: "700",
+    color: theme.colors.success,
+    backgroundColor: "#DCFCE7",
   },
   price: { fontSize: 16, fontWeight: "700", color: theme.colors.primary },
   rating: { fontSize: 13, color: theme.colors.muted },
