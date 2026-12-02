@@ -3,10 +3,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "@/components/AppButton";
 import { theme } from "@/constants/theme";
 import { formatMoney } from "@/utils/formatMoney";
+import { StatusTimeline } from "./components/StatusTimeline";
+import { useOrderStatus } from "./hooks/useOrderStatus";
 import { useOrder } from "./OrderContext";
  
 export function OrderScreen() {
   const { order } = useOrder();
+  const { stepIndex, isDone } = useOrderStatus();
   if (order === null) return <Redirect href="/" />;
  
   return (
@@ -26,6 +29,8 @@ export function OrderScreen() {
         ))}
         <Text style={styles.total}>{formatMoney(order.summary.total)}</Text>
       </View>
+      <StatusTimeline stepIndex={stepIndex} />
+      {isDone && <Text style={styles.title}>Chúc bạn ngon miệng!</Text>}
       <AppButton title="Đặt món khác" onPress={() => router.dismissTo("/")} />
     </ScrollView>
   );
