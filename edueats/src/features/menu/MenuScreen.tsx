@@ -12,6 +12,14 @@ import { ChipGroup } from "@/components/ChipGroup";
 import { SearchBar } from "@/components/SearchBar";
 import { CATEGORIES, type CategoryFilter } from "@/constants/categories";
 import { theme } from "@/constants/theme";
+import { CartBar } from "@/features/cart/components/CartBar";
+import {
+  addToCart,
+  getSubtotal,
+  getTotalQuantity,
+} from "@/features/cart/utils/cart";
+import type { CartItem } from "@/types/cart";
+import type { Dish } from "@/types/menu";
 import { normalizeText } from "@/utils/normalizeText";
 import { DishCard } from "./components/DishCard";
 import { MenuBanner } from "./components/MenuBanner";
@@ -21,7 +29,14 @@ export function MenuScreen() {
   const { dishes, isLoading, error, retry } = useMenu();
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
- 
+
+  const [items, setItems] = useState<CartItem[]>([]);  
+
+  function handleAdd(dish: Dish) {
+    // Functional update: luôn tính từ giỏ hàng mới nhất
+    setItems((current) => addToCart(current, dish));
+  }
+  
   const visibleDishes = useMemo(() => {
     const key = normalizeText(keyword);
     return dishes.filter((dish) => {
@@ -54,7 +69,7 @@ export function MenuScreen() {
       <FlatList
         data={visibleDishes}
         keyExtractor={(dish) => dish.id}
-        renderItem={({ item }) => <DishCard dish={item} />}
+        renderItem={({ item }) => <DishCard dish={item} onAdd={handleAdd} />}
         ListHeaderComponent={
           <View style={styles.header}> 
             <MenuBanner
@@ -77,6 +92,11 @@ export function MenuScreen() {
         }
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
+      />
+      <CartBar
+        quantity={getTotalQuantity(items)}
+        subtotal={getSubtotal(items)}
+        onPress={() => console.log("Giỏ hàng:", items)}
       />
     </View>
   );
