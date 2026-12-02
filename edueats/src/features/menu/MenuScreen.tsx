@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { AppButton } from "@/components/AppButton";
 import { EmptyState } from "@/components/EmptyState";
 import { ChipGroup } from "@/components/ChipGroup";
 import { SearchBar } from "@/components/SearchBar";
@@ -8,20 +15,39 @@ import { theme } from "@/constants/theme";
 import { normalizeText } from "@/utils/normalizeText";
 import { DishCard } from "./components/DishCard";
 import { MenuBanner } from "./components/MenuBanner";
-import { DISHES } from "./data/dishes";
+import { useMenu } from "./hooks/useMenu";
 
 export function MenuScreen() {
+  const { dishes, isLoading, error, retry } = useMenu();
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
  
   const visibleDishes = useMemo(() => {
     const key = normalizeText(keyword);
-    return DISHES.filter((dish) => {
+    return dishes.filter((dish) => {
       const matchCategory = category === "all" || dish.category === category;
       const matchKeyword = normalizeText(dish.name).includes(key);
       return matchCategory && matchKeyword;
     });
-  }, [keyword, category]);
+  }, [dishes, keyword, category]);
+ 
+  if (isLoading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text>Đang tải thực đơn...</Text>
+      </View>
+    );
+  }
+ 
+  if (error !== null) {
+    return (
+      <View style={styles.center}>
+        <EmptyState title="Không tải được thực đơn" message={error} />
+        <AppButton title="Thử lại" onPress={retry} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
@@ -58,6 +84,13 @@ export function MenuScreen() {
  
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: theme.spacing.md,
+    backgroundColor: theme.colors.background,
+  },
   header: { gap: theme.spacing.md },
   list: {
     padding: theme.spacing.lg,
