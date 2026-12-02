@@ -1,12 +1,22 @@
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { FlatList, StyleSheet } from "react-native";
 import { EmptyState } from "@/components/EmptyState";
 import { theme } from "@/constants/theme";
-import { formatMoney } from "@/utils/formatMoney";
+import { useOrder } from "@/features/order/OrderContext";
+import type { Order } from "@/types/order";
 import { useCart } from "./CartContext";
 import { CartItemRow } from "./components/CartItemRow";
+import { CheckoutPanel } from "./components/CheckoutPanel";
  
 export function CartScreen() {
-  const { items, subtotal, change, remove } = useCart();
+  const { items, change, remove, clear } = useCart();
+  const { setOrder } = useOrder();
+ 
+  function handleSuccess(order: Order) {
+    setOrder(order);
+    clear();
+    router.replace("/order");
+  }
  
   return (
     <FlatList
@@ -19,12 +29,10 @@ export function CartScreen() {
         <EmptyState title="Giỏ hàng trống" message="Quay lại chọn món nhé." />
       }
       ListFooterComponent={
-        items.length > 0 ? (
-          <View style={styles.summary}>
-            <Text style={styles.total}>Tạm tính: {formatMoney(subtotal)}</Text>
-          </View>
-        ) : undefined
+        items.length > 0 ? <CheckoutPanel onSuccess={handleSuccess} /> : undefined
       }
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       style={styles.screen}
       contentContainerStyle={styles.list}
     />
