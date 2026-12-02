@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,11 +14,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { CATEGORIES, type CategoryFilter } from "@/constants/categories";
 import { theme } from "@/constants/theme";
 import { CartBar } from "@/features/cart/components/CartBar";
-import {
-  addToCart,
-  getSubtotal,
-  getTotalQuantity,
-} from "@/features/cart/utils/cart";
+import { useCart } from "@/features/cart/CartContext";
 import type { CartItem } from "@/types/cart";
 import type { Dish } from "@/types/menu";
 import { normalizeText } from "@/utils/normalizeText";
@@ -30,12 +27,7 @@ export function MenuScreen() {
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
 
-  const [items, setItems] = useState<CartItem[]>([]);  
-
-  function handleAdd(dish: Dish) {
-    // Functional update: luôn tính từ giỏ hàng mới nhất
-    setItems((current) => addToCart(current, dish));
-  }
+  const { add, subtotal, totalQuantity } = useCart();
   
   const visibleDishes = useMemo(() => {
     const key = normalizeText(keyword);
@@ -69,7 +61,7 @@ export function MenuScreen() {
       <FlatList
         data={visibleDishes}
         keyExtractor={(dish) => dish.id}
-        renderItem={({ item }) => <DishCard dish={item} onAdd={handleAdd} />}
+        renderItem={({ item }) => <DishCard dish={item} onAdd={add} />}
         ListHeaderComponent={
           <View style={styles.header}> 
             <MenuBanner
@@ -94,9 +86,9 @@ export function MenuScreen() {
         contentContainerStyle={styles.list}
       />
       <CartBar
-        quantity={getTotalQuantity(items)}
-        subtotal={getSubtotal(items)}
-        onPress={() => console.log("Giỏ hàng:", items)}
+        quantity={totalQuantity}
+        subtotal={subtotal}
+        onPress={() => router.push("/cart")}
       />
     </View>
   );
