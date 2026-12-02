@@ -1,6 +1,7 @@
 import { FlatList, StyleSheet, View } from "react-native";
 import { theme } from "@/constants/theme";
 import { DishCard } from "./components/DishCard";
+import { MenuBanner } from "./components/MenuBanner";
 import { DISHES } from "./data/dishes";
 
 export function MenuScreen() {
@@ -10,6 +11,9 @@ export function MenuScreen() {
         data={DISHES}
         keyExtractor={(dish) => dish.id}
         renderItem={({ item }) => <DishCard dish={item} />}
+        ListHeaderComponent={
+          <MenuBanner title="Hôm nay ăn gì?" subtitle="Đặt trước, khỏi xếp hàng" />
+        }
         contentContainerStyle={styles.list}
       />
     </View>
